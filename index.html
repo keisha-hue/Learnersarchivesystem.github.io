@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Learners Digital Archive System</title>
+</head>
+<body>
+
+<h1>Learners Digital Archive System</h1>
+
+<!-- LOGIN SECTION -->
+<div id="loginSection">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username"><br><br>
+    <input type="password" id="password" placeholder="Password"><br><br>
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- MAIN SYSTEM SECTION -->
+<div id="systemSection" style="display:none;">
+
+    <button onclick="logout()">Logout</button>
+
+    <h2>Add Learner</h2>
+    <input type="text" id="name" placeholder="Learner Name"><br><br>
+    <input type="text" id="studentId" placeholder="Learner ID"><br><br>
+    <input type="number" id="math" placeholder="Math Grade"><br><br>
+    <input type="number" id="science" placeholder="Science Grade"><br><br>
+    <input type="number" id="english" placeholder="English Grade"><br><br>
+    <button onclick="addLearner()">Add Learner</button>
+
+    <h2>Search Learner</h2>
+    <input type="text" id="search" placeholder="Search by Name or ID" oninput="searchLearners()">
+
+    <h2>Archive Records</h2>
+    <table border="1" width="100%">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>ID</th>
+                <th>English</th>
+                <th>Science</th>
+                <th>English</th>
+                <th>Average</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="learnerTable"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+    // Default login credentials
+    const defaultUser = {
+        username: "admin",
+        password: "1234"
+    };
+
+    let learners = JSON.parse(localStorage.getItem("learners")) || [];
+
+    // Check if already logged in
+    if (localStorage.getItem("loggedIn") === "true") {
+        showSystem();
+    }
+
+    function login() {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        if (username === defaultUser.username && password === defaultUser.password) {
+            localStorage.setItem("loggedIn", "true");
+            showSystem();
+        } else {
+            alert("Invalid username or password");
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem("loggedIn");
+        document.getElementById("loginSection").style.display = "block";
+        document.getElementById("systemSection").style.display = "none";
+    }
+
+    function showSystem() {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("systemSection").style.display = "block";
+        displayLearners(learners);
+    }
+
+    function saveData() {
+        localStorage.setItem("learners", JSON.stringify(learners));
+    }
+
+    function addLearner() {
+        const name = document.getElementById("name").value.trim();
+        const studentId = document.getElementById("studentId").value.trim();
+        const math = parseFloat(document.getElementById("math").value);
+        const science = parseFloat(document.getElementById("science").value);
+        const english = parseFloat(document.getElementById("english").value);
+
+        if (!name || !studentId || isNaN(math) || isNaN(science) || isNaN(english)) {
+            alert("Please fill all fields correctly.");
+            return;
+        }
+
+        const average = ((math + science + english) / 3).toFixed(2);
+
+        learners.push({ name, studentId, math, science, english, average });
+        saveData();
+        displayLearners(learners);
+
+        document.getElementById("name").value = "";
+        document.getElementById("studentId").value = "";
+        document.getElementById("math").value = "";
+        document.getElementById("science").value = "";
+        document.getElementById("english").value = "";
+    }
+
+    function displayLearners(data) {
+        const table = document.getElementById("learnerTable");
+        table.innerHTML = "";
+
+        data.forEach((learner, index) => {
+            const row = `
+                <tr>
+                    <td>${learner.name}</td>
+                    <td>${learner.studentId}</td>
+                    <td>${learner.math}</td>
+                    <td>${learner.science}</td>
+                    <td>${learner.english}</td>
+                    <td>${learner.average}</td>
+                    <td><button onclick="deleteLearner(${index})">Delete</button></td>
+                </tr>
+            `;
+            table.innerHTML += row;
+        });
+    }
+
+    function deleteLearner(index) {
+        learners.splice(index, 1);
+        saveData();
+        displayLearners(learners);
+    }
+
+    function searchLearners() {
+        const value = document.getElementById("search").value.toLowerCase();
+
+        const filtered = learners.filter(learner =>
+            learner.name.toLowerCase().includes(value) ||
+            learner.studentId.toLowerCase().includes(value)
+        );
+
+        displayLearners(filtered);
+    }
+
+</script>
+
+</body>
+</html>
+
